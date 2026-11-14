@@ -11,7 +11,7 @@ import { createSseParser } from "./stream"
 import { toast } from "./toast"
 
 export type Env = { id: string; name: string; github?: string; default?: boolean }
-export type SessionRow = { id: string; envId: string; title: string; updatedAt: number; projectName?: string; running?: boolean; runId?: string; lastRunId?: string }
+export type SessionRow = { id: string; envId: string; title: string; updatedAt: number; projectName?: string; running?: boolean; runId?: string; lastRunId?: string; automation?: string }
 export type ModelOption = { id: string; label: string; hint?: string; group?: "main" | "more" | "hidden"; needsCredits?: boolean }
 export type EffortOption = { id: string; label: string; hint?: string }
 export type AllowRule = { id: string; label: string; cwd: string }

@@ -28,7 +28,7 @@ export function Drawer({ visible, onClose, bot, email, onNewChat, onOpen, onLogo
           <FlatList
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 12 }}
-            data={bot.sessions}
+            data={bot.sessions.filter((x) => !x.automation)} // the runs that started by themselves are in the Automation tab
             keyExtractor={(x) => x.id}
             refreshing={false}
             onRefresh={bot.loadSessions}

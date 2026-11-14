@@ -1,15 +1,16 @@
 // The footer menu of the app: Chat, Meeting notes, Product updates as a floating pill at the bottom of the screen (thumb reach on a phone).
 // The open tab is a dark pill with its icon above its name; the others are icon + name in grey. The unread number of new meetings sits on the
 // icon of Meeting notes. It hides while the keyboard is open, so the message box keeps the space.
-import { ClipboardList, MessageSquare, Newspaper } from "lucide-react-native"
+import { ClipboardList, MessageSquare, Newspaper, Zap } from "lucide-react-native"
 import { useEffect, useState, type ComponentType } from "react"
 import { Keyboard, Platform, Pressable, Text, View } from "react-native"
 import { useTheme } from "../theme"
 
-export type Tab = "chat" | "meeting" | "updates"
+export type Tab = "chat" | "automation" | "meeting" | "updates"
 
 const ITEMS: { key: Tab; label: string; Icon: ComponentType<{ size?: number; color?: string; strokeWidth?: number }> }[] = [
   { key: "chat", label: "Chat", Icon: MessageSquare },
+  { key: "automation", label: "Automation", Icon: Zap },
   { key: "meeting", label: "Meeting notes", Icon: ClipboardList },
   { key: "updates", label: "Product updates", Icon: Newspaper },
 ]
@@ -64,7 +65,7 @@ export function BottomNav({ tab, onChange, unread }: { tab: Tab; onChange: (tab:
               onPress={() => onChange(key)}
               style={{ flex: 1, alignItems: "center" }}
             >
-              <View style={{ alignItems: "center", gap: 3, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: on ? t.primary : "transparent", minWidth: 84 }}>
+              <View style={{ alignItems: "center", gap: 3, paddingHorizontal: 4, paddingVertical: 8, borderRadius: 999, backgroundColor: on ? t.primary : "transparent", alignSelf: "stretch" }}>
                 <View>
                   <Icon size={21} color={color} strokeWidth={on ? 2.4 : 2} />
                   {key === "meeting" && !on && unread > 0 ? (
@@ -75,7 +76,7 @@ export function BottomNav({ tab, onChange, unread }: { tab: Tab; onChange: (tab:
                     </Text>
                   ) : null}
                 </View>
-                <Text numberOfLines={1} style={{ color, fontSize: 11, fontWeight: on ? "600" : "500" }}>
+                <Text numberOfLines={1} style={{ color, fontSize: 10, fontWeight: on ? "600" : "500" }}>
                   {label}
                 </Text>
               </View>
