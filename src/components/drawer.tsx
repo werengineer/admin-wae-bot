@@ -3,14 +3,25 @@ import { LogOut, Plus, Trash2 } from "lucide-react-native"
 import { useState } from "react"
 import { FlatList, Modal, Pressable, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { automationKind } from "../session-kind"
 import { radius, useTheme } from "../theme"
 import type { Bot, SessionRow } from "../use-bot"
 import { IconBtn, s } from "./ui"
+
+const SOURCE: Record<string, string> = { meeting: "Meeting task", routine: "Routine", content: "Content job", automation: "Automation" }
 
 export function Drawer({ visible, onClose, bot, email, onNewChat, onOpen, onLogout }: { visible: boolean; onClose: () => void; bot: Bot; email: string; onNewChat: () => void; onOpen: (row: SessionRow) => void; onLogout: () => void }) {
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const [rulesOpen, setRulesOpen] = useState(false)
+  const [history, setHistory] = useState<"chat" | "automation">("chat") // which list of the chat history is shown
+  const envIds = bot.envs.map((e) => e.id)
+  const kinded = bot.sessions.map((x) => {
+    const kind = automationKind(x, envIds)
+    return kind ? { ...x, automation: kind } : x
+  })
+  const chats = kinded.filter((x) => !x.automation)
+  const automation = kinded.filter((x) => !!x.automation) // runs nobody started by hand
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -24,15 +35,34 @@ export function Drawer({ visible, onClose, bot, email, onNewChat, onOpen, onLogo
               <Text style={{ color: t.fg, fontSize: 14, fontWeight: "500" }}>New chat</Text>
             </Pressable>
           </View>
-          <Text style={{ color: t.mutedFg, fontSize: 12, fontWeight: "500", paddingHorizontal: 20, paddingBottom: 4 }}>Recents</Text>
+          {/* the chat history has two tabs: the person's own chats, and the runs nobody started by hand */}
+          <View accessibilityRole="tablist" style={[s.row, { marginHorizontal: 12, marginBottom: 8, padding: 3, gap: 4, borderRadius: radius.sm, backgroundColor: t.muted }]}>
+            {(["chat", "automation"] as const).map((k) => {
+              const on = history === k
+              const count = k === "chat" ? chats.length : automation.length
+              return (
+                <Pressable
+                  key={k}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  onPress={() => setHistory(k)}
+                  style={[s.row, { flex: 1, justifyContent: "center", gap: 6, paddingVertical: 6, borderRadius: radius.sm, backgroundColor: on ? t.bg : "transparent" }]}
+                >
+                  <Text style={{ color: on ? t.fg : t.mutedFg, fontSize: 13, fontWeight: "600" }}>{k === "chat" ? "Chats" : "Automation"}</Text>
+                  <Text style={{ color: t.mutedFg, fontSize: 12 }}>{count}</Text>
+                  {k === "automation" && automation.some((x) => x.running) ? <View accessibilityLabel="Running now" style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.primary }} /> : null}
+                </Pressable>
+              )
+            })}
+          </View>
           <FlatList
             style={{ flex: 1 }}
             contentContainerStyle={{ paddingHorizontal: 8, paddingBottom: 12 }}
-            data={bot.sessions.filter((x) => !x.automation)} // the runs that started by themselves are in the Automation tab
+            data={history === "chat" ? chats : automation}
             keyExtractor={(x) => x.id}
             refreshing={false}
             onRefresh={bot.loadSessions}
-            ListEmptyComponent={<Text style={{ color: t.mutedFg, fontSize: 12, paddingHorizontal: 12, paddingVertical: 6 }}>{bot.sessionsLoaded || bot.loadError ? "No sessions yet" : "Loading…"}</Text>}
+            ListEmptyComponent={<Text style={{ color: t.mutedFg, fontSize: 12, paddingHorizontal: 12, paddingVertical: 6 }}>{bot.sessionsLoaded || bot.loadError ? (history === "chat" ? "No sessions yet" : "No automation runs yet") : "Loading…"}</Text>}
             renderItem={({ item }) => (
               <View style={[s.row, { borderRadius: radius.sm, backgroundColor: item.id === bot.sessionId ? t.muted : "transparent" }]}>
                 <Pressable onPress={() => onOpen(item)} style={{ flex: 1, paddingVertical: 8, paddingLeft: 12, paddingRight: 4 }}>
@@ -40,7 +70,12 @@ export function Drawer({ visible, onClose, bot, email, onNewChat, onOpen, onLogo
                     {item.running ? <View accessibilityLabel="Answering right now" style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: t.primary }} /> : null}
                     <Text numberOfLines={1} style={{ color: t.fg, fontSize: 14, flex: 1 }}>{item.title}</Text>
                   </View>
-                  {item.projectName ? <Text numberOfLines={1} style={{ color: t.mutedFg, fontSize: 12 }}>{item.projectName}</Text> : null}
+                  {item.projectName || item.automation ? (
+                    <Text numberOfLines={1} style={{ color: t.mutedFg, fontSize: 12 }}>
+                      {item.automation ? `${SOURCE[item.automation] || "Automation"}${item.projectName ? " · " : ""}` : ""}
+                      {item.projectName}
+                    </Text>
+                  ) : null}
                 </Pressable>
                 <IconBtn label="Delete chat" onPress={() => bot.deleteChat(item)}>
                   <Trash2 size={14} color={t.mutedFg} />

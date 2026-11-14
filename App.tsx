@@ -15,7 +15,6 @@ import { Drawer } from "./src/components/drawer"
 import { BottomNav, type Tab } from "./src/components/bottom-nav"
 import { ToastHost } from "./src/components/toast-host"
 import { Banner, IconBtn, s } from "./src/components/ui"
-import { AutomationScreen } from "./src/screens/AutomationScreen"
 import { ChatScreen } from "./src/screens/ChatScreen"
 import { LoginScreen } from "./src/screens/LoginScreen"
 import { MeetingsScreen } from "./src/screens/MeetingsScreen"
@@ -119,9 +118,6 @@ function Main({ email }: { email: string }) {
           <View style={{ flex: 1, display: tab === "chat" ? "flex" : "none" }}>
             <ChatScreen bot={bot} />
           </View>
-          <View style={{ flex: 1, display: tab === "automation" ? "flex" : "none" }}>
-            <AutomationScreen bot={bot} onOpen={(row) => { bot.openSession(row); setTab("chat") }} />
-          </View>
           <View style={{ flex: 1, display: tab === "meeting" ? "flex" : "none" }}>
             <MeetingsScreen bot={bot} pub={pub} active={tab === "meeting"} openChat={openChat} onUnread={onUnread} showTab={showMeetings} />
           </View>
@@ -131,7 +127,7 @@ function Main({ email }: { email: string }) {
         </View>
       )}
 
-      {/* the footer menu: Chat, Automation, Meeting notes, Product updates */}
+      {/* the footer menu: Chat, Meeting notes, Product updates */}
       {!refused ? (
         <BottomNav
           tab={tab}
